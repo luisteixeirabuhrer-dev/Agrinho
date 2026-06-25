@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroForte: Simulador Sustentável</title>
+    <style>
+        /* --- ESTILOS GERAIS (CSS) --- */
+        :root {
+            --verde-escuro: #1b4d3e;
+            --verde-claro: #c8e6c9;
+            --verde-folha: #4caf50;
+            --azul-agua: #2196f3;
+            --cinza-fundo: #f5f7f6;
+            --texto: #333;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--cinza-fundo);
+            color: var(--texto);
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: var(--verde-escuro);
+            color: white;
+            text-align: center;
+            padding: 2rem 1rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            font-weight: 300;
+            color: var(--verde-claro);
+        }
+
+        main {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+        }
+
+        h2 {
+            color: var(--verde-escuro);
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--verde-claro);
+            padding-bottom: 0.5rem;
+        }
+
+        /* --- FORMULÁRIO --- */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--verde-escuro);
+        }
+
+        select, input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--verde-folha);
+        }
+
+        button {
+            width: 100%;
+            background-color: var(--verde-folha);
+            color: white;
+            border: none;
+            padding: 1rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background-color: var(--verde-escuro);
+        }
+
+        /* --- RESULTADOS --- */
+        .resultado-container {
+            display: none; /* Escondido até calcular */
+            animation: fadeIn 0.5s ease-in-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .grid-resultados {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .box-resultado {
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .box-resultado.economia {
+            background-color: #e3f2fd;
+            border: 2px solid var(--azul-agua);
+            grid-column: span 2;
+        }
+
+        .box-resultado.gotejamento {
+            background-color: #e8f5e9;
+            border: 2px solid var(--verde-folha);
+        }
+
+        .box-resultado.aspersao {
+            background-color: #ffebee;
+            border: 2px solid #f44336;
+        }
+
+        .destaque-num {
+            font-size: 1.8rem;
+            font-weight: bold;
+            display: block;
+            margin-top: 0.5rem;
+        }
+
+        .economia .destaque-num { color: var(--azul-agua); }
+        .gotejamento .destaque-num { color: var(--verde-folha); }
+        .aspersao .destaque-num { color: #f44336; }
+
+        .dica-sustentavel {
+            background-color: #fff9c4;
+            border-left: 5px solid #fbc02d;
+            padding: 1rem;
+            margin-top: 1.5rem;
+            border-radius: 0 8px 8px 0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>AgroForte & Sustentável</h1>
+        <p>Equilíbrio entre produção e preservação ambiental</p>
+    </header>
+
+    <main>
+        <div class="card">
+            <h2>Simulador de Irrigação Inteligente</h2>
+            <p style="margin-bottom: 1.5rem; color: #555;">
+                Descubra quanta água e recursos você pode poupar mudando para sistemas de irrigação eficientes.
+            </p>
+
+            <form id="simulador-form">
+                <div class="form-group">
+                    <label for="cultura">Tipo de Cultura:</label>
+                    <select id="cultura" required>
+                        <option value="" disabled selected>Selecione uma cultura...</option>
+                        <option value="milho">Milho (Demanda média de água)</option>
+                        <option value="tomate">Tomate (Demanda alta de água)</option>
+                        <option value="soja">Soja (Demanda média/alta)</option>
+                        <option value="hortalicas">Hortaliças em Geral (Demanda frequente)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="area">Área do Plantio (em Hectares):</label>
+                    <input type="number" id="area" min="0.1" step="0.1" placeholder="Ex: 5" required>
+                </div>
+
+                <button type="button" onclick="calcularImpacto()">Simular Impacto Ambiental</button>
+            </form>
+        </div>
+
+        <div class="card resultado-container" id="resultados">
+            <h2>Resultados da Simulação</h2>
+            <p>Estimativa de consumo diário de água para a área informada:</p>
+
+            <div class="grid-resultados">
+                <div class="box-resultado aspersao">
+                    <strong>Aspersão Comum</strong>
+                    <small>(Eficiência de ~70%)</small>
+                    <span class="destaque-num" id="res-aspersao">0 L</span>
+                </div>
+
+                <div class="box-resultado gotejamento">
+                    <strong>Gotejamento (Sustentável)</strong>
+                    <small>(Eficiência de ~95%)</small>
+                    <span class="destaque-num" id="res-gotejamento">0 L</span>
+                </div>
+
+                <div class="box-resultado economia">
+                    <strong>Água Economizada por Dia</strong>
+                    <span class="destaque-num" id="res-economia">0 L</span>
+                </div>
+            </div>
+
+            <div class="dica-sustentavel" id="dica-texto">
+                </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>Agro Forte, Futuro Sustentável &copy; 2026 - Desenvolvido para a comunidade agrícola.</p>
+    </footer>
+
+    <script>
+        function calcularImpacto() {
+            // 1. Captura dos dados inseridos pelo usuário
+            const cultura = document.getElementById('cultura').value;
+            const area = parseFloat(document.getElementById('area').value);
+            
+            // Validação simples de preenchimento
+            if (!cultura || isNaN(area) || area <= 0) {
+                alert("Por favor, preencha todos os campos corretamente.");
+                return;
+            }
+
+            // 2. Base de dados fictícia/educativa de consumo (Litros por hectare/dia)
+            // Valores médios baseados em necessidades hídricas gerais
+            let consumoBasePorHectare = 0;
+            let dica = "";
+
+            switch (cultura) {
+                case 'milho':
+                    consumoBasePorHectare = 45000;
+                    dica = "<strong>Dica Agro:</strong> O milho responde muito bem ao gotejamento subsuperficial, o que reduz drasticamente a evaporação da água no solo exposto.";
+                    break;
+                case 'tomate':
+                    consumoBasePorHectare = 60000;
+                    dica = "<strong>Dica Agro:</strong> O tomateiro é sensível ao excesso de umidade nas folhas (que causa fungos). O gotejamento, além de economizar água, protege a saúde da planta!";
+                    break;
+                case 'soja':
+                    consumoBasePorHectare = 50000;
+                    dica = "<strong>Dica Agro:</strong> O monitoramento por sensores de umidade do solo aliado ao gotejamento pode aumentar a produtividade da soja em até 20%.";
+                    break;
+                case 'hortalicas':
+                    consumoBasePorHectare = 35000;
+                    dica = "<strong>Dica Agro:</strong> Hortaliças possuem raízes curtas. O gotejamento entrega a água exatamente onde elas precisam, evitando o crescimento de ervas daninhas nas entrelinhas.";
+                    break;
+            }
+
+            // 3. Cálculos considerando a eficiência dos sistemas
+            // Aspersão perde muita água por vento e evaporação (precisa bombear mais para compensar)
+            const consumoAspersao = Math.round((consumoBasePorHectare * area) / 0.7);
+            // Gotejamento é altamente focado e eficiente
+            const consumoGotejamento = Math.round((consumoBasePorHectare * area) / 0.95);
+            const economia = consumoAspersao - consumoGotejamento;
+
+            // 4. Exibição dos resultados formatados na tela
+            document.getElementById('res-aspersao').innerText = consumoAspersao.toLocaleString('pt-BR') + " Litros";
+            document.getElementById('res-gotejamento').innerText = consumoGotejamento.toLocaleString('pt-BR') + " Litros";
+            document.getElementById('res-economia').innerText = economia.toLocaleString('pt-BR') + " Litros";
+            
+            // Inserindo a dica personalizada
+            document.getElementById('dica-texto').innerHTML = dica;
+
+            // Tornar visível o painel de resultados
+            document.getElementById('resultados').style.display = 'block';
+            
+            // Rolar a página suavemente para ver o resultado
+            document.getElementById('resultados').scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
